@@ -22,7 +22,7 @@
     "declaration": true,
     "sourceMap": true,
 
-    "types": ["node", "express"]
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist", "tests"]
