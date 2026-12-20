@@ -1,0 +1,48 @@
+
+import express, { type Express, type Request, type Response } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { env } from './config/env.config.js';
+
+const app: Express = express();
+
+app.disable('x-powered-by');
+
+app.use(helmet());
+
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  }),
+);
+
+app.use(express.json({ limit: '10kb' }));
+
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again later.',
+  },
+});
+
+app.use(env.API_PREFIX, apiLimiter);
+
+app.get(`${env.API_PREFIX}/health`, (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'Backend API is running successfully',
+    environment: env.NODE_ENV,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+export default app;
+
