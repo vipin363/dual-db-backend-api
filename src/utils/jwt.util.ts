@@ -6,6 +6,8 @@ export interface JwtPayload {
   userId: string;
   email: string;
   role: 'ADMIN' | 'USER';
+  iat?: number;
+  exp?: number;
 }
 
 export const generateAccessToken = (payload: JwtPayload): string => {
