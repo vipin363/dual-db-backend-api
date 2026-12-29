@@ -1,4 +1,5 @@
 
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma.config.js';
 
 export class AuthRepository {
@@ -20,11 +21,7 @@ export class AuthRepository {
     passwordHash: string;
   }) {
     return prisma.user.create({
-      data: {
-        fullname: data.fullname,
-        email: data.email,
-        passwordHash: data.passwordHash,
-      },
+      data,
       select: {
         id: true,
         fullname: true,
@@ -64,7 +61,42 @@ export class AuthRepository {
       },
     });
   }
+
+  async rotateRefreshToken(
+    oldTokenHash: string,
+    newToken: {
+      tokenHash: string;
+      userId: string;
+      expiresAt: Date;
+    },
+  ): Promise<boolean> {
+    return prisma.$transaction(
+      async (transaction: Prisma.TransactionClient) => {
+        const revoked = await transaction.refreshToken.updateMany({
+          where: {
+            tokenHash: oldTokenHash,
+            revokedAt: null,
+            expiresAt: {
+              gt: new Date(),
+            },
+          },
+          data: {
+            revokedAt: new Date(),
+          },
+        });
+
+        if (revoked.count !== 1) {
+          return false;
+        }
+
+        await transaction.refreshToken.create({
+          data: newToken,
+        });
+
+        return true;
+      },
+    );
+  }
 }
 
 export const authRepository = new AuthRepository();
-

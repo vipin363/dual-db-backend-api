@@ -1,13 +1,16 @@
 
 import { createHash } from 'node:crypto';
+
 import { authRepository } from '../repositories/postgres/auth.repository.js';
 import { hashPassword, comparePassword } from '../utils/password.util.js';
+
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
   type JwtPayload,
 } from '../utils/jwt.util.js';
+
 import type {
   RegisterInput,
   LoginInput,
@@ -21,7 +24,7 @@ const getTokenExpiry = (token: string): Date => {
   const payload = verifyRefreshToken(token);
 
   if (!payload.exp) {
-    throw new Error('Invalid refresh token expiration');
+    throw new Error('Invalid refresh token expiry');
   }
 
   return new Date(payload.exp * 1000);
@@ -43,7 +46,12 @@ const createAuthResponse = (user: {
   const refreshToken = generateRefreshToken(payload);
 
   return {
-    user,
+    user: {
+      id: user.id,
+      fullname: user.fullname,
+      email: user.email,
+      role: user.role,
+    },
     accessToken,
     refreshToken,
   };
@@ -100,9 +108,9 @@ export class AuthService {
 
   async refresh(refreshToken: string) {
     const payload = verifyRefreshToken(refreshToken);
-    const tokenHash = hashToken(refreshToken);
+    const oldTokenHash = hashToken(refreshToken);
 
-    const storedToken = await authRepository.findRefreshToken(tokenHash);
+    const storedToken = await authRepository.findRefreshToken(oldTokenHash);
 
     if (
       !storedToken ||
@@ -119,19 +127,20 @@ export class AuthService {
       throw new Error('User not found or inactive');
     }
 
-    const revoked = await authRepository.revokeRefreshToken(tokenHash);
-
-    if (revoked.count !== 1) {
-      throw new Error('Refresh token has already been used');
-    }
-
     const authResponse = createAuthResponse(user);
 
-    await authRepository.createRefreshToken({
-      tokenHash: hashToken(authResponse.refreshToken),
-      userId: user.id,
-      expiresAt: getTokenExpiry(authResponse.refreshToken),
-    });
+    const rotated = await authRepository.rotateRefreshToken(
+      oldTokenHash,
+      {
+        tokenHash: hashToken(authResponse.refreshToken),
+        userId: user.id,
+        expiresAt: getTokenExpiry(authResponse.refreshToken),
+      },
+    );
+
+    if (!rotated) {
+      throw new Error('Refresh token has already been used');
+    }
 
     return authResponse;
   }
