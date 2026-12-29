@@ -9,6 +9,8 @@ import authRoutes from './routes/auth.routes.js';
 import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
 
+import adminRoutes from './routes/admin.routes.js';
+
 const app: Express = express();
 
 app.disable('x-powered-by');
@@ -62,5 +64,9 @@ app.use(notFoundMiddleware);
 
 // Global Error Handler - Must be last
 app.use(errorMiddleware);
+
+// API Routes
+app.use(`${env.API_PREFIX}/auth`, authRoutes);
+app.use(`${env.API_PREFIX}/admin`, adminRoutes);
 
 export default app;
