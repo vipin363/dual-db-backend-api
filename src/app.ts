@@ -3,12 +3,17 @@ import express, { type Express, type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+
 import { env } from './config/env.config.js';
+import authRoutes from './routes/auth.routes.js';
+import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
+import { errorMiddleware } from './middlewares/error.middleware.js';
 
 const app: Express = express();
 
 app.disable('x-powered-by');
 
+// Security Middleware
 app.use(helmet());
 
 app.use(
@@ -18,10 +23,11 @@ app.use(
   }),
 );
 
+// Body Parser
 app.use(express.json({ limit: '10kb' }));
-
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
+// Rate Limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -35,14 +41,26 @@ const apiLimiter = rateLimit({
 
 app.use(env.API_PREFIX, apiLimiter);
 
-app.get(`${env.API_PREFIX}/health`, (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: 'Backend API is running successfully',
-    environment: env.NODE_ENV,
-    timestamp: new Date().toISOString(),
-  });
-});
+// Health Check
+app.get(
+  `${env.API_PREFIX}/health`,
+  (_req: Request, res: Response) => {
+    res.status(200).json({
+      success: true,
+      message: 'Backend API is running successfully',
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+    });
+  },
+);
+
+// API Routes
+app.use(`${env.API_PREFIX}/auth`, authRoutes);
+
+// 404 Middleware
+app.use(notFoundMiddleware);
+
+// Global Error Handler - Must be last
+app.use(errorMiddleware);
 
 export default app;
-
