@@ -2,14 +2,14 @@
 import express, { type Express, type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 import { env } from './config/env.config.js';
 import authRoutes from './routes/auth.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+
 import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
-
-import adminRoutes from './routes/admin.routes.js';
 
 const app: Express = express();
 
@@ -44,29 +44,23 @@ const apiLimiter = rateLimit({
 app.use(env.API_PREFIX, apiLimiter);
 
 // Health Check
-app.get(
-  `${env.API_PREFIX}/health`,
-  (_req: Request, res: Response) => {
-    res.status(200).json({
-      success: true,
-      message: 'Backend API is running successfully',
-      environment: env.NODE_ENV,
-      timestamp: new Date().toISOString(),
-    });
-  },
-);
-
-// API Routes
-app.use(`${env.API_PREFIX}/auth`, authRoutes);
-
-// 404 Middleware
-app.use(notFoundMiddleware);
-
-// Global Error Handler - Must be last
-app.use(errorMiddleware);
+app.get(`${env.API_PREFIX}/health`, (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'Backend API is running successfully',
+    environment: env.NODE_ENV,
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // API Routes
 app.use(`${env.API_PREFIX}/auth`, authRoutes);
 app.use(`${env.API_PREFIX}/admin`, adminRoutes);
+
+// 404 Middleware - Must be after all API routes
+app.use(notFoundMiddleware);
+
+// Global Error Handler - Must be last
+app.use(errorMiddleware);
 
 export default app;
