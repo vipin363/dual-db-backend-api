@@ -1,12 +1,19 @@
 
-import express, { type Express, type Request, type Response } from 'express';
+import express, {
+  type Express,
+  type Request,
+  type Response,
+} from 'express';
+
 import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 
 import { env } from './config/env.config.js';
+
 import authRoutes from './routes/auth.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import productRoutes from './routes/product.routes.js';
 
 import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
@@ -56,11 +63,12 @@ app.get(`${env.API_PREFIX}/health`, (_req: Request, res: Response) => {
 // API Routes
 app.use(`${env.API_PREFIX}/auth`, authRoutes);
 app.use(`${env.API_PREFIX}/admin`, adminRoutes);
+app.use(`${env.API_PREFIX}/products`, productRoutes);
 
-// 404 Middleware - Must be after all API routes
+// 404 Middleware
 app.use(notFoundMiddleware);
 
-// Global Error Handler - Must be last
+// Global Error Handler
 app.use(errorMiddleware);
 
 export default app;
