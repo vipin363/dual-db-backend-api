@@ -8,8 +8,10 @@ import express, {
 import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
+import swaggerUi from 'swagger-ui-express';
 
 import { env } from './config/env.config.js';
+import { swaggerSpec } from './config/swagger.config.js';
 
 import authRoutes from './routes/auth.routes.js';
 import adminRoutes from './routes/admin.routes.js';
@@ -35,6 +37,13 @@ app.use(
 // Body Parser
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+// Swagger Documentation
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec),
+);
 
 // Rate Limiting
 const apiLimiter = rateLimit({
