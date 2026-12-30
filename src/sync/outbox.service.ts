@@ -29,6 +29,7 @@ export class OutboxService {
           take: batchSize,
         });
 
+
         if (events.length === 0) {
           return [];
         }
