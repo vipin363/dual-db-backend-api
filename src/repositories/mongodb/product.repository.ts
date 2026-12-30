@@ -71,7 +71,7 @@ export class MongoProductRepository {
       { productId },
       { $set: data },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       },
     ).lean();
@@ -96,7 +96,7 @@ export class MongoProductRepository {
       { $set: data },
       {
         upsert: true,
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
         setDefaultsOnInsert: true,
       },
