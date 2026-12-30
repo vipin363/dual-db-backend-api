@@ -5,16 +5,19 @@
   "type": "module",
   "description": "Industry-level REST API using Node.js, TypeScript, MongoDB and PostgreSQL",
   "main": "dist/server.js",
-  "scripts": {
-    "dev": "nodemon",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "jest --config jest.config.ts --runInBand",
-    "test:watch": "jest --config jest.config.ts --watch"
-  },
+  
+"scripts": {
+  "dev": "nodemon",
+  "build": "tsc",
+  "start": "node dist/server.js",
+  "worker:dev": "tsx src/sync/sync.worker.ts",
+  "worker": "node dist/sync/sync.worker.js",
+  "typecheck": "tsc --noEmit",
+  "format": "prettier --write .",
+  "format:check": "prettier --check .",
+  "test": "jest --config jest.config.ts --runInBand",
+  "test:watch": "jest --config jest.config.ts --watch"
+},
   "engines": {
     "node": ">=22.0.0",
     "npm": ">=10.0.0"
